@@ -1,0 +1,11 @@
+services:
+  app:
+    image: oven/bun:1
+    container_name: uts-komiku-app
+    working_dir: /app
+    init: true
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./:/app
+    command: ["bun", "run", "src/index.ts"]

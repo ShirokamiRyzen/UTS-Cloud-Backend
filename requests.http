@@ -1,0 +1,92 @@
+@baseUrl = http://localhost:3000
+@comicSlug = regressing-with-the-kings-power
+@chapterSlug = regressing-with-the-kings-power-chapter-164
+
+### 1. Login (simpan token untuk request berikutnya)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo",
+  "password": "demo12345"
+}
+
+### 2. Tambah komik ke rak
+POST {{baseUrl}}/library
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "comic_slug": "{{comicSlug}}",
+  "status": "reading",
+  "note": "Baca ulang dari awal"
+}
+
+### 3. Lihat rak komik
+GET {{baseUrl}}/library
+Authorization: Bearer {{login.response.body.token}}
+
+### 4. Ubah status dan catatan rak
+PUT {{baseUrl}}/library/{{comicSlug}}
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "done",
+  "note": "Sudah tamat"
+}
+
+### 5. Hapus komik dari rak
+DELETE {{baseUrl}}/library/{{comicSlug}}
+Authorization: Bearer {{login.response.body.token}}
+
+### 6. Topup saldo Rp5.000 (simulasi)
+POST {{baseUrl}}/balance/topup
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "amount": 5000
+}
+
+### 7. Baca chapter pertama (biaya penuh: scrape Rp500 atau cache Rp200)
+POST {{baseUrl}}/readings
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "comic_slug": "{{comicSlug}}",
+  "chapter_slug": "{{chapterSlug}}"
+}
+
+### 8. Baca chapter yang sama lagi (gratis, source free)
+POST {{baseUrl}}/readings
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "comic_slug": "{{comicSlug}}",
+  "chapter_slug": "{{chapterSlug}}"
+}
+
+### 9. Unlock seluruh judul (Rp1.000 sekali bayar, 201)
+POST {{baseUrl}}/unlocks
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "comic_slug": "{{comicSlug}}"
+}
+
+### 10. Ringkasan penggunaan
+GET {{baseUrl}}/usage
+Authorization: Bearer {{login.response.body.token}}
+
+### 11. Ringkasan billing
+GET {{baseUrl}}/billing
+Authorization: Bearer {{login.response.body.token}}
+
+### 12. Statistik cache
+GET {{baseUrl}}/cache/stats
+Authorization: Bearer {{login.response.body.token}}

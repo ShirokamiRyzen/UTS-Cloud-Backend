@@ -1,6 +1,6 @@
 import { closeDb, exec, initDb, one } from "../db";
 
-const main = async (): Promise<void> => {
+export const seedDemo = async (): Promise<void> => {
   await initDb();
 
   const passwordHash = await Bun.password.hash("demo12345");
@@ -23,12 +23,15 @@ const main = async (): Promise<void> => {
   console.log(reader);
   console.log("Login: username=demo password=demo12345");
   console.log("Saldo: Rp10.000");
-
-  await closeDb();
 };
 
-await main().catch(async (error) => {
-  console.error("Seed demo gagal:", error);
-  await closeDb().catch(() => undefined);
-  process.exit(1);
-});
+if (import.meta.main) {
+  try {
+    await seedDemo();
+  } catch (error) {
+    console.error("Seed demo gagal:", error);
+    process.exitCode = 1;
+  } finally {
+    await closeDb().catch(() => undefined);
+  }
+}

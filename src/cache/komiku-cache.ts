@@ -67,6 +67,19 @@ async function readCache(key: string): Promise<string | null> {
   }
 }
 
+export async function peekCache<T>(
+  cacheKey: string
+): Promise<Sourced<T> | null> {
+  const raw = await readCache(`${PREFIX}${cacheKey}`);
+  if (raw === null) return null;
+
+  try {
+    return { data: JSON.parse(raw) as T, source: "cache" };
+  } catch {
+    return null;
+  }
+}
+
 async function writeCache(key: string, value: unknown): Promise<void> {
   if (!redisReady()) return;
   try {

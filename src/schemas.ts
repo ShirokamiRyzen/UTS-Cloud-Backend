@@ -273,6 +273,7 @@ export const ReadingBody = t.Object(
   {
     comic_slug: t.String({ minLength: 1, maxLength: 255 }),
     chapter_slug: t.String({ minLength: 1, maxLength: 255 }),
+    bulk: t.Optional(t.Boolean()),
   },
   {
     examples: [
@@ -283,6 +284,22 @@ export const ReadingBody = t.Object(
     ],
   }
 );
+
+export const ReadingPurchaseSchema = t.Object({
+  slug: t.String(),
+  title: t.String(),
+  source: ReadingSourceSchema,
+  price: t.Number(),
+});
+
+export const ReadingQuoteResponse = t.Object({
+  target: t.String(),
+  target_read: t.Boolean(),
+  unlocked: t.Boolean(),
+  chapters: t.Array(ReadingPurchaseSchema),
+  total: t.Number(),
+  balance: t.Number(),
+});
 
 export const ReadingSchema = t.Object(
   {
@@ -313,6 +330,7 @@ export const ReadingResponse = t.Object(
     balance: t.Number(),
     pages: t.Number(),
     bandwidth_mb: t.Number(),
+    purchased: t.Optional(t.Array(ReadingPurchaseSchema)),
   },
   {
     examples: [

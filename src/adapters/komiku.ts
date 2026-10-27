@@ -1,4 +1,4 @@
-import { getOrFetch, type Sourced } from "../cache/komiku-cache";
+import { getOrFetch, peekCache, type Sourced } from "../cache/komiku-cache";
 import { fetchKomikuChapter } from "../scrapers/chapter";
 import { fetchKomikuShow } from "../scrapers/detail";
 import { fetchKomikuGenre, fetchKomikuGenres } from "../scrapers/genre";
@@ -79,4 +79,8 @@ export function getChapter(slug: string): Promise<Sourced<any>> {
     () => fetchKomikuChapter(slug),
     `chapter ${slug}`
   );
+}
+
+export function peekChapter(slug: string): Promise<Sourced<any> | null> {
+  return peekCache(`chapter:slug=${keyPart(slug)}`);
 }

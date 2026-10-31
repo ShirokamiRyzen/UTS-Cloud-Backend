@@ -7,7 +7,7 @@ import {
   getPopular,
   getRecommended,
   getSearch,
-} from "../adapters/komiku";
+} from "../adapters/mangadex";
 import { env } from "../config/env";
 import { ApiError } from "../lib/errors";
 import { assertAllowedImageUrl, proxyImages } from "../lib/images";
@@ -49,11 +49,11 @@ async function fetchAllowedImage(start: URL): Promise<Response> {
         signal: controller.signal,
         headers: {
           ...IMAGE_HEADERS,
-          Referer: `https://${env.komikuDomain}/`,
+          Referer: `${env.mangadexWebUrl}/`,
         },
       });
     } catch (error) {
-      throw new ApiError(502, "gagal mengambil gambar dari komiku.org");
+      throw new ApiError(502, "gagal mengambil gambar dari MangaDex");
     } finally {
       clearTimeout(timeout);
     }
@@ -71,7 +71,7 @@ async function fetchAllowedImage(start: URL): Promise<Response> {
   throw new ApiError(502, "terlalu banyak redirect gambar");
 }
 
-export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku" })
+export const komikuRoutes = new Elysia({ name: "mangadex-routes", prefix: "/komiku" })
   .get(
     "/latest",
     async ({ query }) => {
@@ -86,10 +86,10 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Komik terbaru",
         description:
-          "Scrape daftar komik terbaru dari komiku.org. Hasil disimpan di Redis (cache-aside) selama CACHE_TTL_SECONDS. Semua URL gambar diubah ke /komiku/image?url=.",
+          "Mengambil daftar komik terbaru dari MangaDex. Hasil disimpan di Redis (cache-aside) selama CACHE_TTL_SECONDS. Semua URL gambar diubah ke /komiku/image?url=.",
       },
     }
   )
@@ -111,10 +111,10 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Komik populer",
         description:
-          "Scrape ranking komik populer Komiku (harian/mingguan/bulanan/total) melalui cache Redis.",
+          "Mengambil komik populer MangaDex berdasarkan jumlah follower melalui cache Redis. Parameter periode dipertahankan untuk kompatibilitas.",
       },
     }
   )
@@ -132,9 +132,9 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Rekomendasi komik",
-        description: "Rekomendasi berbasis daftar komik populer Komiku, disimpan di cache Redis.",
+        description: "Rekomendasi berbasis daftar komik populer MangaDex, disimpan di cache Redis.",
       },
     }
   )
@@ -156,9 +156,9 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Cari komik",
-        description: "Mencari komik berdasarkan kata kunci. Key cache memuat query, page, dan limit.",
+        description: "Mencari komik MangaDex berdasarkan kata kunci. Key cache memuat query, page, dan limit.",
       },
     }
   )
@@ -176,9 +176,9 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Daftar genre",
-        description: "Daftar genre yang tersedia di Komiku.",
+        description: "Daftar genre yang tersedia di MangaDex.",
       },
     }
   )
@@ -201,9 +201,9 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Komik berdasarkan genre",
-        description: "Scrape komik dari genre tertentu melalui cache Redis.",
+        description: "Mengambil komik dari genre tertentu melalui cache Redis.",
       },
     }
   )
@@ -221,7 +221,7 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
         502: ErrorSchema,
       },
       detail: {
-        tags: ["Komiku"],
+        tags: ["MangaDex"],
         summary: "Detail komik dan daftar chapter",
         description:
           "Detail komik beserta daftar chapter. Cover/thumbnail diubah ke proxy /komiku/image. Gambar chapter tidak diekspos di endpoint publik.",
@@ -264,10 +264,10 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
     {
       query: KomikuImageQuery,
       detail: {
-        tags: ["Komiku"],
-        summary: "Proxy gambar Komiku",
+        tags: ["MangaDex"],
+        summary: "Proxy gambar MangaDex",
         description:
-          "Streaming gambar dari host Komiku yang ada di allowlist. Mencegah SSRF dengan memvalidasi host, protokol, port, dan redirect. Biner tidak disimpan di Redis; header Cache-Control diberikan agar browser/CDN dapat menyimpan.",
+          "Streaming gambar dari host MangaDex yang ada di allowlist. Mencegah SSRF dengan memvalidasi host, protokol, port, dan redirect. Biner tidak disimpan di Redis; header Cache-Control diberikan agar browser/CDN dapat menyimpan.",
         responses: {
           200: {
             description: "Biner gambar",
@@ -277,7 +277,7 @@ export const komikuRoutes = new Elysia({ name: "komiku-routes", prefix: "/komiku
           },
           400: { description: "Parameter url tidak valid" },
           403: { description: "Host/protokol/port tidak ada di allowlist" },
-          502: { description: "Upstream Komiku gagal" },
+          502: { description: "Upstream MangaDex gagal" },
         },
       },
     }

@@ -1,12 +1,12 @@
 # UTS Cloud Computing - Komiku Prabayar API
 
-REST API baca komik prabayar dengan saldo rupiah untuk menunjukkan utility computing. Stack: ElysiaJS (Bun + TypeScript), MariaDB (mysql2 pool), Redis (ioredis), dan scraper komiku.org di `src/scrapers/` yang dipanggil lewat adapter tipis.
+REST API baca komik prabayar dengan saldo rupiah untuk menunjukkan utility computing. Stack: ElysiaJS (Bun + TypeScript), MariaDB (mysql2 pool), Redis (ioredis), dan klien MangaDex API di `src/mangadex/` yang dipanggil lewat adapter tipis. Tidak ada scraping HTML, jadi tidak terhalang Cloudflare.
 
 ## Fitur
 
-- Endpoint publik scrape Komiku: terbaru, populer, rekomendasi, pencarian, genre, detail, dan proxy gambar.
+- Endpoint publik data MangaDex: terbaru, populer, rekomendasi, pencarian, genre, detail, dan proxy gambar.
 - Cache-aside Redis dengan TTL `CACHE_TTL_SECONDS` (default 3600 detik), throttle scrape, lock `SET NX`, hit/miss counter.
-- Proxy gambar hanya untuk host Komiku (allowlist), streaming, tanpa menyimpan biner di Redis.
+- Proxy gambar hanya untuk host MangaDex (allowlist), streaming, tanpa menyimpan biner di Redis.
 - Auth JWT, rak komik, saldo, topup simulasi, unlock judul, metering pembacaan, usage, billing, dan statistik cache.
 - Schema database dibuat otomatis saat server start.
 - Dokumentasi OpenAPI interaktif di `/openapi`.
@@ -16,15 +16,15 @@ REST API baca komik prabayar dengan saldo rupiah untuk menunjukkan utility compu
 ```text
 .
 ├── src/
-│   ├── adapters/komiku.ts       # adapter tipis ke scraper
+│ ├── adapters/mangadex.ts # adapter tipis ke MangaDex API
 │   ├── cache/komiku-cache.ts    # cache-aside, lock, throttle, stats
 │   ├── config/env.ts            # konfigurasi .env
 │   ├── config/rates.ts          # tarif scrape/cache/unlock
 │   ├── db/index.ts              # pool MariaDB + transaksi
 │   ├── lib/                     # error, uang, row mapper, gambar
-│   ├── plugins/auth.ts          # JWT + auth guard
-│   ├── routes/                  # Auth, Komiku, Library, Balance, Metering, Billing, Cache
-│   ├── scrapers/                # scraper komiku.org (tidak diubah)
+│ ├── mangadex/ # klien API + mapper data MangaDex
+│ ├── plugins/auth.ts # JWT + auth guard
+│ ├── routes/ # Auth, Komik, Library, Balance, Metering, Billing, Cache
 │   ├── scripts/seed-demo.ts     # seed akun demo
 │   └── index.ts                 # komposisi app + startup
 ├── schema.sql                   # dijalankan otomatis
@@ -66,6 +66,17 @@ docker compose up -d mariadb redis
 bun run dev
 ```
 
+## Sumber data MangaDex
+
+Semua data komik berasal dari [MangaDex API](https://api.mangadex.org/docs/). `comic_slug` dan `chapter_slug` sekarang berupa ID MangaDex (UUID), bukan slug Komiku. Pengaturan yang tersedia di `.env`:
+
+- `MANGADEX_LANGUAGES` urutan bahasa terjemahan yang diprioritaskan (default `id,en`).
+- `MANGADEX_MIN_INTERVAL_MS` jeda antar request API agar aman di bawah batas 5 request/detik (default `250`).
+- `MANGADEX_MAX_CHAPTERS` batas chapter yang diambil saat membuka detail (default `1000`).
+- `MANGADEX_USER_AGENT` User-Agent aplikasi; wajib diisi identitas asli, jangan menyamar sebagai browser.
+
+Gambar chapter diambil lewat MangaDex@Home dan tetap diproksikan melalui `/komiku/image`; host `*.mangadex.network` sudah masuk allowlist. Chapter tanpa nomor (null/kosong) difilter, sedangkan chapter yang hanya tersedia sebagai tautan eksternal tetap ditampilkan dengan `external_url` dan tidak bisa dibeli/dibaca di aplikasi. Hormati [Acceptable Usage Policy MangaDex](https://api.mangadex.org/docs/): kredit MangaDex/scanlation group dan jangan menjual akses konten dari API mereka.
+
 ## Tarif dan aturan biaya
 
 - Baca chapter dari scrape baru: Rp500.
@@ -78,7 +89,7 @@ Biaya dipotong dalam transaksi DB yang sama dengan pencatatan `readings` dan `tr
 
 ## Skenario demo
 
-Buka `requests.http` di REST Client (VS Code/IntelliJ) lalu jalankan request berurutan. Ganti `@comicSlug` dan `@chapterSlug` dengan slug yang ada di Komiku bila perlu. Alur:
+Buka `requests.http` di REST Client (VS Code/IntelliJ) lalu jalankan request berurutan. Ganti `@comicSlug` dan `@chapterSlug` dengan ID MangaDex (UUID) yang valid; ambil dari respons `/komiku/latest` atau `/komiku/search`. Alur:
 
 1. Login untuk mendapatkan token.
 2. CRUD rak komik.
@@ -144,7 +155,7 @@ Jika mendapat `401 {"error":"token tidak valid atau tidak ada"}`, periksa: heade
 
 ## Redis mati
 
-Jika Redis tidak tersedia, API tetap berjalan: cache dilewati, data di-scrape langsung, source pada metering menjadi `scrape`, dan warning dicatat di log. Endpoint meter/billing tetap berjalan.
+Jika Redis tidak tersedia, API tetap berjalan: cache dilewati, data diambil langsung dari MangaDex, source pada metering menjadi `scrape`, dan warning dicatat di log. Endpoint meter/billing tetap berjalan.
 
 ## Catatan keamanan
 

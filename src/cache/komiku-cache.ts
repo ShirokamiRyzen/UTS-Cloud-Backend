@@ -9,8 +9,8 @@ export type Sourced<T> = {
   source: DataSource;
 };
 
-const PREFIX = "komiku:cache:";
-const LOCK_PREFIX = "komiku:lock:";
+const PREFIX = "mangadex:cache:";
+const LOCK_PREFIX = "mangadex:lock:";
 
 const redis = new Redis({
   host: env.redis.host,
@@ -33,7 +33,7 @@ const warnRedis = (error: unknown): void => {
   if (now - lastRedisWarningAt < 30000) return;
   lastRedisWarningAt = now;
   const message = error instanceof Error ? error.message : String(error);
-  console.warn(`[redis] tidak tersedia, fallback scrape: ${message}`);
+  console.warn(`[redis] tidak tersedia, fallback ke MangaDex: ${message}`);
 };
 
 redis.on("error", warnRedis);
@@ -173,13 +173,13 @@ export async function getOrFetch<T>(
     try {
       data = await loader();
     } catch (error) {
-      console.error(`[scraper] ${label} gagal:`, error);
-      throw new ApiError(502, `gagal mengambil ${label} dari komiku.org`);
+console.error(`[mangadex] ${label} gagal:`, error);
+throw new ApiError(502, `gagal mengambil ${label} dari MangaDex`);
     }
 
     if (data === null || data === undefined) {
-      throw new ApiError(502, `gagal mengambil ${label} dari komiku.org`);
-    }
+throw new ApiError(502, `gagal mengambil ${label} dari MangaDex`);
+}
 
     await writeCache(key, data);
     return { data, source: "scrape" };

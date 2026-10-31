@@ -1,6 +1,6 @@
 import { ApiError } from "../lib/errors";
 import { proxyImageUrl } from "../lib/images";
-import { getDetail } from "../adapters/komiku";
+import { getDetail } from "../adapters/mangadex";
 
 export const pageOf = (value: unknown): number => {
   const page = Math.trunc(Number(value));
@@ -42,7 +42,7 @@ export async function resolveComicSeed(
       }
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        console.warn(`[komiku] gagal mengambil detail ${slug}:`, error);
+        console.warn(`[mangadex] gagal mengambil detail ${slug}:`, error);
       }
     }
   }

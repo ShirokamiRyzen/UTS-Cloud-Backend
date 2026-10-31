@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { exec, rows, withTransaction } from "../db";
 import { RATES } from "../config/rates";
-import { getChapter, getDetail, peekChapter } from "../adapters/komiku";
+import { getChapter, getDetail, peekChapter } from "../adapters/mangadex";
 import { ApiError } from "../lib/errors";
 import { bandwidthForPages, toDecimal, toMoney } from "../lib/money";
 import { publicReading } from "../lib/rows";
@@ -35,19 +35,19 @@ const chapterNumber = (chapter: any): number | null => {
 const orderedChapters = (chapters: any[]): any[] => {
   if (chapters.length === 0) return [];
 
-  const numbered = chapters.map((chapter, index) => ({
-    chapter,
-    index,
-    number: chapterNumber(chapter),
-  }));
-
-  if (numbered.every((item) => item.number !== null)) {
-    return numbered
-      .sort((a, b) => (a.number as number) - (b.number as number) || a.index - b.index)
-      .map((item) => item.chapter);
-  }
-
-  return chapters.slice().reverse();
+  return chapters
+    .map((chapter, index) => ({
+      chapter,
+      index,
+      number: chapterNumber(chapter),
+    }))
+    .sort((a, b) => {
+      if (a.number === null && b.number === null) return a.index - b.index;
+      if (a.number === null) return -1;
+      if (b.number === null) return 1;
+      return (a.number as number) - (b.number as number) || a.index - b.index;
+    })
+    .map((item) => item.chapter);
 };
 
 export const readingRoutes = protectedApp("reading-routes")
@@ -66,9 +66,14 @@ export const readingRoutes = protectedApp("reading-routes")
       throw new ApiError(404, "chapter tidak ditemukan pada judul ini");
     }
 
-    const targetChapter = chapters[chapterIndex];
-    const targetSlug = String(targetChapter.slug || body.chapter_slug);
-    const [existingRows, unlockRows] = await Promise.all([
+const targetChapter = chapters[chapterIndex];
+const targetSlug = String(targetChapter.slug || body.chapter_slug);
+
+if (targetChapter.external_url) {
+throw new ApiError(409, "chapter ini hanya tersedia di sumber resmi MangaDex");
+}
+
+const [existingRows, unlockRows] = await Promise.all([
       rows(
         "SELECT chapter_slug FROM readings WHERE reader_id = ? AND comic_slug = ?",
         [auth!.id, body.comic_slug]
@@ -94,24 +99,28 @@ export const readingRoutes = protectedApp("reading-routes")
     const bulk = Boolean(body.bulk);
     let picks: any[];
 
-    if (targetRead) {
-      picks = [targetChapter];
-    } else if (bulk) {
-      picks = chapters
-        .slice(0, chapterIndex + 1)
-        .filter((item) => !readSlugs.has(String(item.slug || "")));
-    } else {
-      if (chapterIndex > 0) {
-        const priorChapter = chapters[chapterIndex - 1];
-        if (!readSlugs.has(String(priorChapter.slug || ""))) {
-          throw new ApiError(
-            409,
-            `beli chapter sebelumnya dulu: ${chapterLabel(priorChapter)}`
-          );
-        }
-      }
-      picks = [targetChapter];
-    }
+if (targetRead) {
+picks = [targetChapter];
+} else if (bulk) {
+picks = chapters
+.slice(0, chapterIndex + 1)
+.filter((item) => !item?.external_url)
+.filter((item) => !readSlugs.has(String(item.slug || "")));
+} else {
+const priorChapter = chapters
+.slice(0, chapterIndex)
+.reverse()
+.find((item) => !item?.external_url);
+if (priorChapter && !readSlugs.has(String(priorChapter.slug || ""))) {
+throw new ApiError(
+409,
+`beli chapter sebelumnya dulu: ${chapterLabel(priorChapter)}`
+);
+}
+picks = [targetChapter];
+}
+
+picks = picks.filter((item) => !item?.external_url);
 
     const fetched: {
       slug: string;
@@ -148,7 +157,7 @@ export const readingRoutes = protectedApp("reading-routes")
       if (rawImages.length === 0) {
         throw new ApiError(
           502,
-          `gambar chapter ${chapterLabel(entry, slug)} tidak ditemukan di komiku.org`
+          `gambar chapter ${chapterLabel(entry, slug)} tidak ditemukan di MangaDex`
         );
       }
 
@@ -356,11 +365,12 @@ export const readingRoutes = protectedApp("reading-routes")
     );
     const targetRead = readSlugs.has(targetSlug);
 
-    const missing = targetRead
-      ? []
-      : chapters
-          .slice(0, chapterIndex + 1)
-          .filter((item) => !readSlugs.has(String(item.slug || "")));
+const missing = targetRead
+? []
+: chapters
+.slice(0, chapterIndex + 1)
+.filter((item) => !item?.external_url)
+.filter((item) => !readSlugs.has(String(item.slug || "")));
 
     const items: {
       slug: string;
@@ -433,7 +443,7 @@ export const readingRoutes = protectedApp("reading-routes")
     const rawImages = extractImages(chapter.data);
 
     if (rawImages.length === 0) {
-      throw new ApiError(502, "gambar chapter tidak ditemukan di komiku.org");
+      throw new ApiError(502, "gambar chapter tidak ditemukan di MangaDex");
     }
 
     const images = rawImages.map((image) => String(proxyImageUrl(image)));

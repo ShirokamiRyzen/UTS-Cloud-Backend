@@ -22,9 +22,9 @@ export function proxyImageUrl(value: unknown): unknown {
   if (value.startsWith("//")) {
     absolute = `https:${value}`;
   } else if (!/^https?:\/\//i.test(value)) {
-    if (value.startsWith("/")) {
-      absolute = `https://${env.komikuDomain}${value}`;
-    } else {
+if (value.startsWith("/")) {
+absolute = new URL(value, `${env.mangadexWebUrl}/`).toString();
+} else {
       return value;
     }
   }

@@ -84,7 +84,7 @@ export const libraryRoutes = protectedApp("library-routes")
         tags: ["Library"],
         summary: "Tambahkan komik ke rak",
         description:
-          "Menambahkan komik ke rak reader. comic_title dan cover_url opsional; bila kosong backend mengambil detail dari cache/scraper Komiku.",
+          "Menambahkan komik ke rak reader. comic_title dan cover_url opsional; bila kosong backend mengambil detail dari cache MangaDex.",
         security: [{ bearerAuth: [] }],
       },
     }

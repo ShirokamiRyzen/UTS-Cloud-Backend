@@ -347,7 +347,7 @@ export const ReadingResponse = t.Object(
           created_at: "2026-01-01 10:15:00",
         },
         images: [
-          "/komiku/image?url=https%3A%2F%2Fimg.komiku.org%2Fchapter-1-1.jpg",
+          "/komiku/image?url=https%3A%2F%2Fuploads.mangadex.org%2Fcovers%2Fcover.jpg",
         ],
         source: "scrape",
         charge: 500,
@@ -496,8 +496,8 @@ export const ComicItemSchema = t.Object(
     examples: [
       {
         title: "Solo Leveling",
-        link: "https://komiku.org/manga/solo-leveling/",
-        image: "/komiku/image?url=https%3A%2F%2Fimg.komiku.org%2Fcover.jpg",
+link: "https://mangadex.org/title/solo-leveling",
+image: "/komiku/image?url=https%3A%2F%2Fuploads.mangadex.org%2Fcovers%2Fcover.jpg",
         chapter: "Chapter 200",
         time_ago: "2 jam lalu",
       },
@@ -587,7 +587,7 @@ export const KomikuDetailResponse = t.Object(
         status: true,
         slug: "solo-leveling",
         title: "Solo Leveling",
-        image: "/komiku/image?url=https%3A%2F%2Fimg.komiku.org%2Fcover.jpg",
+        image: "/komiku/image?url=https%3A%2F%2Fuploads.mangadex.org%2Fcovers%2Fcover.jpg",
         chapters: [
           {
             chapter: "Chapter 1",

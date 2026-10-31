@@ -8,30 +8,59 @@ const integer = (value: string | undefined, fallback: number): number => {
   return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
 };
 
-const domain = text(process.env.KOMIKU, "komiku.org")
-  .replace(/^https?:\/\//i, "")
-  .replace(/\/.*$/, "")
-  .toLowerCase();
+const list = (value: string | undefined, fallback: string[]): string[] => {
+  const raw = value?.trim() ? value : fallback.join(",");
+  return raw
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+};
 
-const allowedHosts = text(
-  process.env.IMAGE_ALLOWED_HOSTS,
-  [
-    domain,
-    `www.${domain}`,
-    `img.${domain}`,
-    `cdn.${domain}`,
-    `api.${domain}`,
-    "komiku.to",
-    "thumbnail.komiku.to",
-  ].join(",")
-)
-  .split(",")
-  .map((host) => host.trim().toLowerCase())
-  .filter(Boolean);
+const hostOf = (url: string): string => {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+};
+
+const appUrl = text(process.env.APP_URL, "http://localhost:3000").replace(/\/$/, "");
+const mangadexApiUrl = text(
+  process.env.MANGADEX_API_URL,
+  "https://api.mangadex.org"
+).replace(/\/+$/, "");
+const mangadexWebUrl = text(
+  process.env.MANGADEX_WEB_URL,
+  "https://mangadex.org"
+).replace(/\/+$/, "");
+const mangadexUploadsUrl = text(
+  process.env.MANGADEX_UPLOADS_URL,
+  "https://uploads.mangadex.org"
+).replace(/\/+$/, "");
+
+const mangadexHosts = Array.from(
+  new Set(
+    [
+      "mangadex.org",
+      "uploads.mangadex.org",
+      "mangadex.network",
+      hostOf(mangadexApiUrl),
+      hostOf(mangadexWebUrl),
+      hostOf(mangadexUploadsUrl),
+    ].filter(Boolean)
+  )
+);
+
+const allowedHosts = Array.from(
+  new Set([
+    ...list(process.env.IMAGE_ALLOWED_HOSTS, mangadexHosts),
+    ...mangadexHosts,
+  ])
+);
 
 export const env = {
   port: integer(process.env.PORT ?? process.env.APP_PORT, 3000),
-  appUrl: text(process.env.APP_URL, "http://localhost:3000").replace(/\/$/, ""),
+  appUrl,
 
   jwtSecret: text(process.env.JWT_SECRET, "uts-cloud-dev-secret-change-me"),
   jwtExpiresIn: text(process.env.JWT_EXPIRES_IN, "7d"),
@@ -55,6 +84,20 @@ export const env = {
   scrapeThrottleMs: Math.max(0, integer(process.env.SCRAPE_THROTTLE_MS, 800)),
   scrapeLockTtlSeconds: Math.max(1, integer(process.env.SCRAPE_LOCK_TTL_SECONDS, 20)),
 
-  komikuDomain: domain,
+  mangadexApiUrl,
+  mangadexWebUrl,
+  mangadexUploadsUrl,
+  mangadexLanguages: list(process.env.MANGADEX_LANGUAGES, ["id", "en"]),
+  mangadexUserAgent: text(
+    process.env.MANGADEX_USER_AGENT,
+    `UTS-Cloud-Backend/1.0 (+${appUrl})`
+  ),
+  mangadexMinIntervalMs: Math.max(
+    0,
+    integer(process.env.MANGADEX_MIN_INTERVAL_MS, 250)
+  ),
+  mangadexTimeoutMs: Math.max(1000, integer(process.env.MANGADEX_TIMEOUT_MS, 15000)),
+  mangadexMaxChapters: Math.max(1, integer(process.env.MANGADEX_MAX_CHAPTERS, 1000)),
+
   imageAllowedHosts: allowedHosts,
 } as const;

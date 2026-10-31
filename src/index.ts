@@ -29,15 +29,15 @@ const app = new Elysia()
       documentation: {
         openapi: "3.1.0",
         info: {
-          title: "UTS Cloud Computing - Komiku Prabayar API",
-          version: "1.0.0",
-          description:
-            "REST API layanan baca komik prabayar (saldo rupiah) untuk menunjukkan utility computing: metering chapter, tarif scrape/cache, unlock judul, dan cache-aside Redis. Scraper Komiku dipanggil melalui adapter tipis. Semua endpoint selain /komiku/*, /auth/register, /auth/login, dan /billing/rates memerlukan JWT.",
+title: "UTS Cloud Computing - Komik Prabayar API",
+version: "1.0.0",
+description:
+"REST API layanan baca komik prabayar (saldo rupiah) untuk menunjukkan utility computing: metering chapter, tarif scrape/cache, unlock judul, dan cache-aside Redis. Data komik diambil dari MangaDex API melalui adapter tipis. Semua endpoint selain /komiku/*, /auth/register, /auth/login, dan /billing/rates memerlukan JWT.",
         },
         servers: [{ url: env.appUrl, description: "Base URL" }],
         tags: [
           { name: "Auth", description: "Registrasi, login, dan profil reader" },
-          { name: "Komiku", description: "Scrape publik Komiku dan proxy gambar" },
+          { name: "MangaDex", description: "Data publik MangaDex dan proxy gambar" },
           { name: "Library", description: "Rak komik milik reader" },
           { name: "Balance", description: "Saldo, topup, dan unlock judul" },
           { name: "Metering", description: "Pembacaan chapter dan usage" },
@@ -87,9 +87,10 @@ const app = new Elysia()
   .get(
     "/",
     () => ({
-      name: "UTS Cloud Computing - Komiku Prabayar API",
+      name: "UTS Cloud Computing - Komik Prabayar API",
       docs: "/openapi",
       health: "ok",
+      comic_source: "MangaDex",
     }),
     {
       query: t.Object({}),
@@ -112,7 +113,7 @@ const app = new Elysia()
   .use(cacheRoutes)
   .listen(env.port);
 
-console.log(`Komiku prabayar API berjalan di ${env.appUrl}`);
+console.log(`Komik prabayar API berjalan di ${env.appUrl}`);
 console.log(`Dokumentasi OpenAPI: ${env.appUrl}/openapi`);
 
 const shutdown = async (signal: string): Promise<void> => {

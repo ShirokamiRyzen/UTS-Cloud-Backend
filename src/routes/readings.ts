@@ -5,7 +5,7 @@ import { getChapter, getDetail, peekChapter } from "../adapters/mangadex";
 import { ApiError } from "../lib/errors";
 import { bandwidthForPages, toDecimal, toMoney } from "../lib/money";
 import { publicReading } from "../lib/rows";
-import { proxyImageUrl } from "../lib/images";
+import { directImageUrl } from "../lib/images";
 import {
   ErrorSchema,
   ReadingBody,
@@ -166,7 +166,7 @@ picks = picks.filter((item) => !item?.external_url);
         slug,
         title: chapterLabel(entry, slug),
         source: chapter.source,
-        images: rawImages.map((image) => String(proxyImageUrl(image))),
+        images: rawImages.map((image) => String(directImageUrl(image))),
         pages,
         bandwidth_mb: bandwidthForPages(pages),
         price: chapter.source === "cache" ? RATES.readCache : RATES.readScrape,
@@ -446,7 +446,7 @@ const missing = targetRead
       throw new ApiError(502, "gambar chapter tidak ditemukan di MangaDex");
     }
 
-    const images = rawImages.map((image) => String(proxyImageUrl(image)));
+    const images = rawImages.map((image) => String(directImageUrl(image)));
     const pages = images.length;
     const bandwidthMb = bandwidthForPages(pages);
 

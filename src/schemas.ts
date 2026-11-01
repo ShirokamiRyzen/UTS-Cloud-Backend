@@ -347,7 +347,7 @@ export const ReadingResponse = t.Object(
           created_at: "2026-01-01 10:15:00",
         },
         images: [
-          "/komiku/image?url=https%3A%2F%2Fuploads.mangadex.org%2Fcovers%2Fcover.jpg",
+          "https://uploads.mangadex.org/covers/cover.jpg",
         ],
         source: "scrape",
         charge: 500,
@@ -497,7 +497,7 @@ export const ComicItemSchema = t.Object(
       {
         title: "Solo Leveling",
 link: "https://mangadex.org/title/solo-leveling",
-image: "/komiku/image?url=https%3A%2F%2Fuploads.mangadex.org%2Fcovers%2Fcover.jpg",
+image: "https://uploads.mangadex.org/covers/cover.jpg",
         chapter: "Chapter 200",
         time_ago: "2 jam lalu",
       },
@@ -516,7 +516,7 @@ export const ChapterItemSchema = t.Object(
   { additionalProperties: true }
 );
 
-export const KomikuListResponse = t.Object(
+export const MangaListResponse = t.Object(
   {
     creator: t.Optional(NullableString),
     source: SourceSchema,
@@ -530,7 +530,7 @@ export const KomikuListResponse = t.Object(
   { additionalProperties: true }
 );
 
-export const KomikuSearchResponse = t.Object(
+export const MangaSearchResponse = t.Object(
   {
     status: t.Optional(t.Boolean()),
     creator: t.Optional(NullableString),
@@ -544,7 +544,7 @@ export const KomikuSearchResponse = t.Object(
   { additionalProperties: true }
 );
 
-export const KomikuGenresResponse = t.Object(
+export const MangaGenresResponse = t.Object(
   {
     status: t.Optional(t.Boolean()),
     creator: t.Optional(NullableString),
@@ -557,7 +557,7 @@ export const KomikuGenresResponse = t.Object(
   { additionalProperties: true }
 );
 
-export const KomikuDetailResponse = t.Object(
+export const MangaDetailResponse = t.Object(
   {
     status: t.Optional(t.Boolean()),
     creator: t.Optional(NullableString),
@@ -587,7 +587,7 @@ export const KomikuDetailResponse = t.Object(
         status: true,
         slug: "solo-leveling",
         title: "Solo Leveling",
-        image: "/komiku/image?url=https%3A%2F%2Fuploads.mangadex.org%2Fcovers%2Fcover.jpg",
+        image: "https://uploads.mangadex.org/covers/cover.jpg",
         chapters: [
           {
             chapter: "Chapter 1",
@@ -604,12 +604,12 @@ export const KomikuDetailResponse = t.Object(
   }
 );
 
-export const KomikuListQuery = t.Object({
+export const MangaListQuery = t.Object({
   page: t.Optional(t.Numeric({ minimum: 1, maximum: 1000 })),
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 50 })),
 });
 
-export const KomikuPopularQuery = t.Object({
+export const MangaPopularQuery = t.Object({
   page: t.Optional(t.Numeric({ minimum: 1, maximum: 1000 })),
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 50 })),
   periode: t.Optional(
@@ -617,21 +617,17 @@ export const KomikuPopularQuery = t.Object({
   ),
 });
 
-export const KomikuRecommendedQuery = t.Object({
+export const MangaRecommendedQuery = t.Object({
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 50 })),
 });
 
-export const KomikuSearchQuery = t.Object({
+export const MangaSearchQuery = t.Object({
   q: t.String({ minLength: 1, maxLength: 120 }),
   page: t.Optional(t.Numeric({ minimum: 1, maximum: 1000 })),
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 50 })),
 });
 
-export const KomikuGenreQuery = t.Object({
+export const MangaGenreQuery = t.Object({
   page: t.Optional(t.Numeric({ minimum: 1, maximum: 1000 })),
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 50 })),
-});
-
-export const KomikuImageQuery = t.Object({
-  url: t.String({ minLength: 1, maxLength: 4096 }),
 });

@@ -1,5 +1,5 @@
 import { ApiError } from "../lib/errors";
-import { proxyImageUrl } from "../lib/images";
+import { directImageUrl } from "../lib/images";
 import { getDetail } from "../adapters/mangadex";
 
 export const pageOf = (value: unknown): number => {
@@ -27,8 +27,8 @@ export async function resolveComicSeed(
   let cover: string | null = providedCover?.trim() || null;
 
   if (cover) {
-    const proxied = proxyImageUrl(cover);
-    cover = typeof proxied === "string" ? proxied : null;
+    const direct = directImageUrl(cover);
+    cover = typeof direct === "string" ? direct : null;
   }
 
   if (!title || !cover) {
@@ -36,9 +36,9 @@ export async function resolveComicSeed(
       const detail = await getDetail(slug);
       if (!title) title = String(detail.data.title || slug).trim();
       if (!cover) {
-        const rawCover = detail.data.cover || detail.data.image || detail.data.thumbnail || "";
-        const proxied = proxyImageUrl(rawCover);
-        cover = typeof proxied === "string" && proxied ? proxied : null;
+      const rawCover = detail.data.cover || detail.data.image || detail.data.thumbnail || "";
+      const direct = directImageUrl(rawCover);
+      cover = typeof direct === "string" && direct ? direct : null;
       }
     } catch (error) {
       if (!(error instanceof ApiError)) {

@@ -16,14 +16,6 @@ const list = (value: string | undefined, fallback: string[]): string[] => {
     .filter(Boolean);
 };
 
-const hostOf = (url: string): string => {
-  try {
-    return new URL(url).hostname.toLowerCase();
-  } catch {
-    return "";
-  }
-};
-
 const appUrl = text(process.env.APP_URL, "http://localhost:3000").replace(/\/$/, "");
 const mangadexApiUrl = text(
   process.env.MANGADEX_API_URL,
@@ -37,26 +29,6 @@ const mangadexUploadsUrl = text(
   process.env.MANGADEX_UPLOADS_URL,
   "https://uploads.mangadex.org"
 ).replace(/\/+$/, "");
-
-const mangadexHosts = Array.from(
-  new Set(
-    [
-      "mangadex.org",
-      "uploads.mangadex.org",
-      "mangadex.network",
-      hostOf(mangadexApiUrl),
-      hostOf(mangadexWebUrl),
-      hostOf(mangadexUploadsUrl),
-    ].filter(Boolean)
-  )
-);
-
-const allowedHosts = Array.from(
-  new Set([
-    ...list(process.env.IMAGE_ALLOWED_HOSTS, mangadexHosts),
-    ...mangadexHosts,
-  ])
-);
 
 export const env = {
   port: integer(process.env.PORT ?? process.env.APP_PORT, 3000),
@@ -98,6 +70,4 @@ export const env = {
   ),
   mangadexTimeoutMs: Math.max(1000, integer(process.env.MANGADEX_TIMEOUT_MS, 15000)),
   mangadexMaxChapters: Math.max(1, integer(process.env.MANGADEX_MAX_CHAPTERS, 1000)),
-
-  imageAllowedHosts: allowedHosts,
 } as const;

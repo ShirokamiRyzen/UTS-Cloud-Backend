@@ -9,7 +9,7 @@ import { authMeRoutes, authRoutes } from "./routes/auth";
 import { balanceRoutes } from "./routes/balance";
 import { billingRoutes, ratesRoutes } from "./routes/billing";
 import { cacheRoutes } from "./routes/cache";
-import { komikuRoutes } from "./routes/komiku";
+import { mangaRoutes } from "./routes/manga";
 import { libraryRoutes } from "./routes/library";
 import { readingRoutes } from "./routes/readings";
 import { unlockRoutes } from "./routes/unlocks";
@@ -32,12 +32,12 @@ const app = new Elysia()
 title: "UTS Cloud Computing - Komik Prabayar API",
 version: "1.0.0",
 description:
-"REST API layanan baca komik prabayar (saldo rupiah) untuk menunjukkan utility computing: metering chapter, tarif scrape/cache, unlock judul, dan cache-aside Redis. Data komik diambil dari MangaDex API melalui adapter tipis. Semua endpoint selain /komiku/*, /auth/register, /auth/login, dan /billing/rates memerlukan JWT.",
+"REST API layanan baca komik prabayar (saldo rupiah) untuk menunjukkan utility computing: metering chapter, tarif scrape/cache, unlock judul, dan cache-aside Redis. Data komik diambil dari MangaDex API melalui adapter tipis. Semua endpoint selain /manga/*, /auth/register, /auth/login, dan /billing/rates memerlukan JWT.",
         },
         servers: [{ url: env.appUrl, description: "Base URL" }],
         tags: [
           { name: "Auth", description: "Registrasi, login, dan profil reader" },
-          { name: "MangaDex", description: "Data publik MangaDex dan proxy gambar" },
+          { name: "MangaDex", description: "Data publik MangaDex" },
           { name: "Library", description: "Rak komik milik reader" },
           { name: "Balance", description: "Saldo, topup, dan unlock judul" },
           { name: "Metering", description: "Pembacaan chapter dan usage" },
@@ -101,7 +101,7 @@ description:
       },
     }
   )
-  .use(komikuRoutes)
+  .use(mangaRoutes)
   .use(authRoutes)
   .use(authMeRoutes)
   .use(libraryRoutes)

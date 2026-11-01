@@ -1,12 +1,12 @@
-# UTS Cloud Computing - Komiku Prabayar API
+# UTS Cloud Computing - Manga Prabayar API
 
 REST API baca komik prabayar dengan saldo rupiah untuk menunjukkan utility computing. Stack: ElysiaJS (Bun + TypeScript), MariaDB (mysql2 pool), Redis (ioredis), dan klien MangaDex API di `src/mangadex/` yang dipanggil lewat adapter tipis. Tidak ada scraping HTML, jadi tidak terhalang Cloudflare.
 
 ## Fitur
 
-- Endpoint publik data MangaDex: terbaru, populer, rekomendasi, pencarian, genre, detail, dan proxy gambar.
+- Endpoint publik data MangaDex: terbaru, populer, rekomendasi, pencarian, genre, dan detail.
 - Cache-aside Redis dengan TTL `CACHE_TTL_SECONDS` (default 3600 detik), throttle scrape, lock `SET NX`, hit/miss counter.
-- Proxy gambar hanya untuk host MangaDex (allowlist), streaming, tanpa menyimpan biner di Redis.
+- URL gambar yang dikirim ke klien memakai URL asli MangaDex.
 - Auth JWT, rak komik, saldo, topup simulasi, unlock judul, metering pembacaan, usage, billing, dan statistik cache.
 - Schema database dibuat otomatis saat server start.
 - Dokumentasi OpenAPI interaktif di `/openapi`.
@@ -68,14 +68,14 @@ bun run dev
 
 ## Sumber data MangaDex
 
-Semua data komik berasal dari [MangaDex API](https://api.mangadex.org/docs/). `comic_slug` dan `chapter_slug` sekarang berupa ID MangaDex (UUID), bukan slug Komiku. Pengaturan yang tersedia di `.env`:
+Semua data komik berasal dari [MangaDex API](https://api.mangadex.org/docs/). `comic_slug` dan `chapter_slug` sekarang berupa ID MangaDex (UUID), bukan slug dari sumber lain. Pengaturan yang tersedia di `.env`:
 
 - `MANGADEX_LANGUAGES` urutan bahasa terjemahan yang diprioritaskan (default `id,en`).
 - `MANGADEX_MIN_INTERVAL_MS` jeda antar request API agar aman di bawah batas 5 request/detik (default `250`).
 - `MANGADEX_MAX_CHAPTERS` batas chapter yang diambil saat membuka detail (default `1000`).
 - `MANGADEX_USER_AGENT` User-Agent aplikasi; wajib diisi identitas asli, jangan menyamar sebagai browser.
 
-Gambar chapter diambil lewat MangaDex@Home dan tetap diproksikan melalui `/komiku/image`; host `*.mangadex.network` sudah masuk allowlist. Chapter tanpa nomor (null/kosong) difilter, sedangkan chapter yang hanya tersedia sebagai tautan eksternal tetap ditampilkan dengan `external_url` dan tidak bisa dibeli/dibaca di aplikasi. Hormati [Acceptable Usage Policy MangaDex](https://api.mangadex.org/docs/): kredit MangaDex/scanlation group dan jangan menjual akses konten dari API mereka.
+Gambar chapter diambil lewat MangaDex@Home dan dikirim sebagai URL asli `*.mangadex.network`. Chapter tanpa nomor (null/kosong) difilter, sedangkan chapter yang hanya tersedia sebagai tautan eksternal tetap ditampilkan dengan `external_url` dan tidak bisa dibeli/dibaca di aplikasi. Hormati [Acceptable Usage Policy MangaDex](https://api.mangadex.org/docs/): kredit MangaDex/scanlation group dan jangan menjual akses konten dari API mereka.
 
 ## Tarif dan aturan biaya
 
@@ -89,7 +89,7 @@ Biaya dipotong dalam transaksi DB yang sama dengan pencatatan `readings` dan `tr
 
 ## Skenario demo
 
-Buka `requests.http` di REST Client (VS Code/IntelliJ) lalu jalankan request berurutan. Ganti `@comicSlug` dan `@chapterSlug` dengan ID MangaDex (UUID) yang valid; ambil dari respons `/komiku/latest` atau `/komiku/search`. Alur:
+Buka `requests.http` di REST Client (VS Code/IntelliJ) lalu jalankan request berurutan. Ganti `@comicSlug` dan `@chapterSlug` dengan ID MangaDex (UUID) yang valid; ambil dari respons `/manga/latest` atau `/manga/search`. Alur:
 
 1. Login untuk mendapatkan token.
 2. CRUD rak komik.
@@ -101,7 +101,7 @@ Buka `requests.http` di REST Client (VS Code/IntelliJ) lalu jalankan request ber
 
 ## Contoh fetch dan JWT
 
-Endpoint publik (tanpa token): `/komiku/*`, `/auth/register`, `/auth/login`, `/billing/rates`. Endpoint lain wajib mengirim header:
+Endpoint publik (tanpa token): `/manga/*`, `/auth/register`, `/auth/login`, `/billing/rates`. Endpoint lain wajib mengirim header:
 
 ```http
 Authorization: Bearer <token>
@@ -159,7 +159,6 @@ Jika Redis tidak tersedia, API tetap berjalan: cache dilewati, data diambil lang
 
 ## Catatan keamanan
 
-- Proxy gambar memvalidasi skema, host (allowlist `IMAGE_ALLOWED_HOSTS`), port, kredensial URL, dan redirect agar tidak menjadi SSRF.
 - Semua query MariaDB memakai placeholder parameter.
 - Password di-hash dengan `Bun.password`.
 - Uang disimpan sebagai `BIGINT` rupiah.

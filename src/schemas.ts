@@ -32,9 +32,9 @@ export const RegisterBody = t.Object(
   {
     examples: [
       {
-        username: "demo",
-        password: "demo12345",
-        display_name: "Demo Reader",
+      username: "user3",
+      password: "rahasia123",
+      display_name: "User Tiga",
       },
     ],
   }
@@ -45,7 +45,7 @@ export const LoginBody = t.Object(
     username: t.String({ minLength: 1, maxLength: 30 }),
     password: t.String({ minLength: 1, maxLength: 128 }),
   },
-  { examples: [{ username: "demo", password: "demo12345" }] }
+  { examples: [{ username: "user1", password: "user123" }] }
 );
 
 export const ReaderSchema = t.Object(
@@ -60,11 +60,11 @@ export const ReaderSchema = t.Object(
     additionalProperties: true,
     examples: [
       {
-        id: 1,
-        username: "demo",
-        display_name: "Demo Reader",
-        balance: 10000,
-        created_at: "2026-01-01 10:00:00",
+      id: 1,
+      username: "user1",
+      display_name: "User Satu",
+      balance: 10000,
+      created_at: "2026-01-01 10:00:00",
       },
     ],
   }
@@ -79,13 +79,13 @@ export const LoginResponse = t.Object(
     examples: [
       {
         token: "<token-asli-dari-response-login>",
-        reader: {
-          id: 1,
-          username: "demo",
-          display_name: "Demo Reader",
-          balance: 10000,
-          created_at: "2026-01-01 10:00:00",
-        },
+    reader: {
+      id: 1,
+      username: "user1",
+      display_name: "User Satu",
+      balance: 10000,
+      created_at: "2026-01-01 10:00:00",
+    },
       },
     ],
   }
@@ -93,7 +93,7 @@ export const LoginResponse = t.Object(
 
 export const MeResponse = t.Object(
   { reader: ReaderSchema },
-  { examples: [{ reader: { id: 1, username: "demo", display_name: "Demo Reader", balance: 10000, created_at: "2026-01-01 10:00:00" } }] }
+  { examples: [{ reader: { id: 1, username: "user1", display_name: "User Satu", balance: 10000, created_at: "2026-01-01 10:00:00" } }] }
 );
 
 export const LibraryStatus = t.Union([

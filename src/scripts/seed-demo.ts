@@ -1,27 +1,34 @@
-import { closeDb, exec, initDb, one } from "../db";
+import { closeDb, exec, initDb, rows } from "../db";
+
+const users = [
+  { username: "user1", displayName: "User Satu" },
+  { username: "user2", displayName: "User Dua" },
+];
 
 export const seedDemo = async (): Promise<void> => {
   await initDb();
 
-  const passwordHash = await Bun.password.hash("demo12345");
+  const passwordHash = await Bun.password.hash("user123");
 
-  await exec(
-    `INSERT INTO readers (username, display_name, password_hash, balance)
-     VALUES ('demo', 'Demo Reader', ?, 10000)
-     ON DUPLICATE KEY UPDATE
-       display_name = VALUES(display_name),
-       password_hash = VALUES(password_hash),
-       balance = 10000`,
-    [passwordHash]
+  for (const user of users) {
+    await exec(
+      `INSERT INTO readers (username, display_name, password_hash, balance)
+       VALUES (?, ?, ?, 10000)
+       ON DUPLICATE KEY UPDATE
+         display_name = VALUES(display_name),
+         password_hash = VALUES(password_hash),
+         balance = 10000`,
+      [user.username, user.displayName, passwordHash]
+    );
+  }
+
+  const readers = await rows(
+    "SELECT id, username, display_name, balance FROM readers WHERE username IN ('user1', 'user2') ORDER BY username"
   );
 
-  const reader = await one(
-    "SELECT id, username, display_name, balance FROM readers WHERE username = 'demo' LIMIT 1"
-  );
-
-  console.log("Akun demo siap:");
-  console.log(reader);
-  console.log("Login: username=demo password=demo12345");
+  console.log("Akun user siap:");
+  console.log(readers);
+  console.log("Login: username=user1 / user2 password=user123");
   console.log("Saldo: Rp10.000");
 };
 

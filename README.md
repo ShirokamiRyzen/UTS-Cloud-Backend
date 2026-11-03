@@ -51,7 +51,7 @@ Buka:
 - API: `http://localhost:3000`
 - Dokumentasi OpenAPI: `http://localhost:3000/openapi`
 
-Akun demo: username `demo`, password `demo12345`, saldo Rp10.000. Jalankan ulang `docker compose exec app bun run seed:demo` untuk mengembalikan saldo demo ke Rp10.000.
+Akun demo: `user1` / `user123` dan `user2` / `user123`, masing-masing saldo Rp10.000. Jalankan ulang `docker compose exec app bun run seed:demo` untuk mengembalikan saldo akun demo ke Rp10.000.
 
 `docker-compose.yml` memakai image `oven/bun:1` tanpa Dockerfile/build. Seluruh folder proyek di-bind mount ke `/app`, jadi kode di host langsung dipakai container dan tidak perlu rebuild image. Data MariaDB dan Redis disimpan di named volume `mariadb_data` dan `redis_data`. Setelah mengubah kode, cukup restart container aplikasi:
 
@@ -114,7 +114,7 @@ Ambil token dulu dari login, lalu pakai token itu. JWT bersifat stateless: jika 
 ```powershell
 $login = Invoke-RestMethod -Method Post http://localhost:3000/auth/login `
   -ContentType "application/json" `
-  -Body '{"username":"demo","password":"demo12345"}'
+  -Body '{"username":"user1","password":"user123"}'
 
 $token = $login.token
 Invoke-RestMethod http://localhost:3000/cache/stats `
@@ -126,7 +126,7 @@ Invoke-RestMethod http://localhost:3000/cache/stats `
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"demo","password":"demo12345"}' | jq -r .token)
+  -d '{"username":"user1","password":"user123"}' | jq -r .token)
 
 curl -s http://localhost:3000/cache/stats \
   -H "Authorization: Bearer $TOKEN"
@@ -140,7 +140,7 @@ const base = "http://localhost:3000";
 const loginResponse = await fetch(`${base}/auth/login`, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ username: "demo", password: "demo12345" }),
+  body: JSON.stringify({ username: "user1", password: "user123" }),
 });
 const login = await loginResponse.json();
 if (!loginResponse.ok) throw new Error(login.error);

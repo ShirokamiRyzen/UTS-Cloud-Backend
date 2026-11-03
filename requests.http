@@ -8,8 +8,8 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "demo",
-  "password": "demo12345"
+  "username": "user1",
+  "password": "user123"
 }
 
 ### 2. Tambah komik ke rak

@@ -113,7 +113,7 @@ export const LibraryCreateBody = t.Object(
   {
     examples: [
       {
-        comic_slug: "solo-leveling",
+        comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
         status: "reading",
         note: "Baca ulang arc awal",
       },
@@ -224,7 +224,7 @@ export const UnlockBody = t.Object(
     comic_slug: t.String({ minLength: 1, maxLength: 255 }),
     comic_title: t.Optional(t.String({ minLength: 1, maxLength: 255 })),
   },
-  { examples: [{ comic_slug: "solo-leveling" }] }
+  { examples: [{ comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7" }] }
 );
 
 export const UnlockSchema = t.Object(
@@ -257,7 +257,7 @@ export const UnlockResponse = t.Object(
         unlock: {
           id: 1,
           reader_id: 1,
-          comic_slug: "solo-leveling",
+          comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
           comic_title: "Solo Leveling",
           price: 1000,
           created_at: "2026-01-01 10:10:00",
@@ -278,8 +278,8 @@ export const ReadingBody = t.Object(
   {
     examples: [
       {
-        comic_slug: "solo-leveling",
-        chapter_slug: "solo-leveling-chapter-1",
+        comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
+        chapter_slug: "810c5fd7-59bc-46f6-b336-4f766d09f3d1",
       },
     ],
   }
@@ -338,8 +338,8 @@ export const ReadingResponse = t.Object(
         reading: {
           id: 1,
           reader_id: 1,
-          comic_slug: "solo-leveling",
-          chapter_slug: "solo-leveling-chapter-1",
+          comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
+          chapter_slug: "810c5fd7-59bc-46f6-b336-4f766d09f3d1",
           source: "scrape",
           pages: 12,
           bandwidth_mb: 4.8,
@@ -347,7 +347,7 @@ export const ReadingResponse = t.Object(
           created_at: "2026-01-01 10:15:00",
         },
         images: [
-          "https://uploads.mangadex.org/covers/cover.jpg",
+          "https://cmdxd98sb0x3yprd.mangadex.network/data/810c5fd7-59bc-46f6-b336-4f766d09f3d1/1.png",
         ],
         source: "scrape",
         charge: 500,
@@ -496,8 +496,9 @@ export const ComicItemSchema = t.Object(
     examples: [
       {
         title: "Solo Leveling",
-link: "https://mangadex.org/title/solo-leveling",
-image: "https://uploads.mangadex.org/covers/cover.jpg",
+        link: "https://mangadex.org/title/e900135b-8eba-4d29-85c9-db3d5ae885c7",
+        image:
+          "https://uploads.mangadex.org/covers/e900135b-8eba-4d29-85c9-db3d5ae885c7/cover.512.jpg",
         chapter: "Chapter 200",
         time_ago: "2 jam lalu",
       },
@@ -585,15 +586,16 @@ export const MangaDetailResponse = t.Object(
     examples: [
       {
         status: true,
-        slug: "solo-leveling",
+        slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
         title: "Solo Leveling",
-        image: "https://uploads.mangadex.org/covers/cover.jpg",
+        image:
+          "https://uploads.mangadex.org/covers/e900135b-8eba-4d29-85c9-db3d5ae885c7/cover.512.jpg",
         chapters: [
           {
             chapter: "Chapter 1",
             title: "Chapter 1",
-            slug: "solo-leveling-chapter-1",
-            link: "/solo-leveling-chapter-1/",
+            slug: "810c5fd7-59bc-46f6-b336-4f766d09f3d1",
+            link: "https://mangadex.org/chapter/810c5fd7-59bc-46f6-b336-4f766d09f3d1",
             date: "01 Jan 2026",
           },
         ],

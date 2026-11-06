@@ -14,6 +14,14 @@ import { libraryRoutes } from "./routes/library";
 import { readingRoutes } from "./routes/readings";
 import { unlockRoutes } from "./routes/unlocks";
 
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("[uncaughtException]", error);
+});
+
 await initDb().catch((error) => {
   console.error("[db] gagal inisialisasi database:", error);
   process.exit(1);

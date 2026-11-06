@@ -8,6 +8,7 @@ import { publicReading } from "../lib/rows";
 import { directImageUrl } from "../lib/images";
 import {
   ErrorSchema,
+  MangaDexId,
   ReadingBody,
   ReadingListResponse,
   ReadingQuoteResponse,
@@ -56,7 +57,7 @@ export const readingRoutes = protectedApp("reading-routes")
   async ({ auth, body }) => {
     const detail = await getDetail(body.comic_slug);
     const chapters = orderedChapters(
-      Array.isArray(detail.data?.chapters) ? detail.data.chapters : []
+      Array.isArray(detail?.data?.chapters) ? detail.data.chapters : []
     );
     const chapterIndex = chapters.findIndex(
       (item) => String(item?.slug || "") === body.chapter_slug
@@ -152,11 +153,11 @@ picks = picks.filter((item) => !item?.external_url);
       }
 
       const chapter = await getChapter(slug);
-      const rawImages = extractImages(chapter.data);
+      const rawImages = extractImages(chapter?.data);
 
       if (rawImages.length === 0) {
         throw new ApiError(
-          502,
+          500,
           `gambar chapter ${chapterLabel(entry, slug)} tidak ditemukan di MangaDex`
         );
       }
@@ -321,7 +322,7 @@ picks = picks.filter((item) => !item?.external_url);
       403: ErrorSchema,
       404: ErrorSchema,
       409: ErrorSchema,
-      502: ErrorSchema,
+      500: ErrorSchema,
     },
     detail: {
       tags: ["Metering"],
@@ -337,7 +338,7 @@ picks = picks.filter((item) => !item?.external_url);
   async ({ auth, query }) => {
     const detail = await getDetail(query.comic_slug);
     const chapters = orderedChapters(
-      Array.isArray(detail.data?.chapters) ? detail.data.chapters : []
+      Array.isArray(detail?.data?.chapters) ? detail.data.chapters : []
     );
     const chapterIndex = chapters.findIndex(
       (item) => String(item?.slug || "") === query.chapter_slug
@@ -404,15 +405,15 @@ const missing = targetRead
   },
   {
     query: t.Object({
-      comic_slug: t.String({ minLength: 1, maxLength: 255 }),
-      chapter_slug: t.String({ minLength: 1, maxLength: 255 }),
+      comic_slug: MangaDexId,
+      chapter_slug: MangaDexId,
     }),
     response: {
       200: ReadingQuoteResponse,
       400: ErrorSchema,
       401: ErrorSchema,
       404: ErrorSchema,
-      502: ErrorSchema,
+      500: ErrorSchema,
     },
     detail: {
       tags: ["Metering"],
@@ -440,10 +441,10 @@ const missing = targetRead
     }
 
     const chapter = await getChapter(query.chapter_slug);
-    const rawImages = extractImages(chapter.data);
+    const rawImages = extractImages(chapter?.data);
 
     if (rawImages.length === 0) {
-      throw new ApiError(502, "gambar chapter tidak ditemukan di MangaDex");
+      throw new ApiError(500, "gambar chapter tidak ditemukan di MangaDex");
     }
 
     const images = rawImages.map((image) => String(directImageUrl(image)));
@@ -471,15 +472,15 @@ const missing = targetRead
   },
   {
     query: t.Object({
-      comic_slug: t.String({ minLength: 1, maxLength: 255 }),
-      chapter_slug: t.String({ minLength: 1, maxLength: 255 }),
+      comic_slug: MangaDexId,
+      chapter_slug: MangaDexId,
     }),
     response: {
       200: ReadingResponse,
       400: ErrorSchema,
       401: ErrorSchema,
       403: ErrorSchema,
-      502: ErrorSchema,
+      500: ErrorSchema,
     },
     detail: {
       tags: ["Metering"],

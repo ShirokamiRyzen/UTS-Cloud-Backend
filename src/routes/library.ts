@@ -78,7 +78,7 @@ export const libraryRoutes = protectedApp("library-routes")
         400: ErrorSchema,
         401: ErrorSchema,
         409: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["Library"],

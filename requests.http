@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000
-@comicSlug = e900135b-8eba-4d29-85c9-db3d5ae885c7
-@chapterSlug = 810c5fd7-59bc-46f6-b336-4f766d09f3d1
+@comicSlug = 83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7
+@chapterSlug = 2c7ff917-1171-42fe-9405-0b966fc8076b
 
 ### 1. Login (simpan token untuk request berikutnya)
 # @name login

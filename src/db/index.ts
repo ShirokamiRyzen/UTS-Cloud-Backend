@@ -18,6 +18,10 @@ export const pool = mysql.createPool({
   bigNumberStrings: false,
 });
 
+(pool as any).on("error", (error: unknown) => {
+  console.error("[db] pool error:", error);
+});
+
 let initialized = false;
 
 export async function initDb(): Promise<void> {

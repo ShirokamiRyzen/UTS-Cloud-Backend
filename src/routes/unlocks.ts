@@ -95,7 +95,7 @@ throw error;
         401: ErrorSchema,
         402: ErrorSchema,
         409: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["Balance"],

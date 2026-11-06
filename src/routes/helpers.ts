@@ -34,9 +34,9 @@ export async function resolveComicSeed(
   if (!title || !cover) {
     try {
       const detail = await getDetail(slug);
-      if (!title) title = String(detail.data.title || slug).trim();
+      if (!title) title = String(detail?.data?.title || slug).trim();
       if (!cover) {
-      const rawCover = detail.data.cover || detail.data.image || detail.data.thumbnail || "";
+        const rawCover = detail?.data?.cover || detail?.data?.image || detail?.data?.thumbnail || "";
       const direct = directImageUrl(rawCover);
       cover = typeof direct === "string" && direct ? direct : null;
       }

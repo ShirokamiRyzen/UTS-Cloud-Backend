@@ -11,6 +11,14 @@ export const ErrorSchema = t.Object(
 const NullableString = t.Union([t.String(), t.Null()]);
 const OptionalNullableString = t.Optional(NullableString);
 
+export const MangaDexId = t.String({
+  minLength: 36,
+  maxLength: 36,
+  pattern:
+    "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+  description: "ID MangaDex (UUID)",
+});
+
 export const SourceSchema = t.Union([t.Literal("cache"), t.Literal("scrape")]);
 export const ReadingSourceSchema = t.Union([
   t.Literal("cache"),
@@ -104,7 +112,7 @@ export const LibraryStatus = t.Union([
 
 export const LibraryCreateBody = t.Object(
   {
-    comic_slug: t.String({ minLength: 1, maxLength: 255 }),
+    comic_slug: MangaDexId,
     status: t.Optional(LibraryStatus),
     note: t.Optional(t.String({ maxLength: 500 })),
     comic_title: t.Optional(t.String({ minLength: 1, maxLength: 255 })),
@@ -113,7 +121,7 @@ export const LibraryCreateBody = t.Object(
   {
     examples: [
       {
-        comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
+        comic_slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
         status: "reading",
         note: "Baca ulang arc awal",
       },
@@ -130,7 +138,7 @@ export const LibraryUpdateBody = t.Object(
 );
 
 export const SlugParams = t.Object({
-  slug: t.String({ minLength: 1, maxLength: 255 }),
+  slug: MangaDexId,
 });
 
 export const GenreParams = t.Object({
@@ -221,10 +229,10 @@ export const TopupResponse = t.Object(
 
 export const UnlockBody = t.Object(
   {
-    comic_slug: t.String({ minLength: 1, maxLength: 255 }),
+    comic_slug: MangaDexId,
     comic_title: t.Optional(t.String({ minLength: 1, maxLength: 255 })),
   },
-  { examples: [{ comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7" }] }
+  { examples: [{ comic_slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7" }] }
 );
 
 export const UnlockSchema = t.Object(
@@ -257,8 +265,8 @@ export const UnlockResponse = t.Object(
         unlock: {
           id: 1,
           reader_id: 1,
-          comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
-          comic_title: "Solo Leveling",
+          comic_slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
+          comic_title: "Solo Leveling: Arise",
           price: 1000,
           created_at: "2026-01-01 10:10:00",
         },
@@ -271,15 +279,15 @@ export const UnlockResponse = t.Object(
 
 export const ReadingBody = t.Object(
   {
-    comic_slug: t.String({ minLength: 1, maxLength: 255 }),
-    chapter_slug: t.String({ minLength: 1, maxLength: 255 }),
+    comic_slug: MangaDexId,
+    chapter_slug: MangaDexId,
     bulk: t.Optional(t.Boolean()),
   },
   {
     examples: [
       {
-        comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
-        chapter_slug: "810c5fd7-59bc-46f6-b336-4f766d09f3d1",
+        comic_slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
+        chapter_slug: "2c7ff917-1171-42fe-9405-0b966fc8076b",
       },
     ],
   }
@@ -338,22 +346,22 @@ export const ReadingResponse = t.Object(
         reading: {
           id: 1,
           reader_id: 1,
-          comic_slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
-          chapter_slug: "810c5fd7-59bc-46f6-b336-4f766d09f3d1",
+          comic_slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
+          chapter_slug: "2c7ff917-1171-42fe-9405-0b966fc8076b",
           source: "scrape",
-          pages: 12,
-          bandwidth_mb: 4.8,
+          pages: 61,
+          bandwidth_mb: 24.4,
           charge: 500,
           created_at: "2026-01-01 10:15:00",
         },
         images: [
-          "https://cmdxd98sb0x3yprd.mangadex.network/data/810c5fd7-59bc-46f6-b336-4f766d09f3d1/1.png",
+          "https://cmdxd98sb0x3yprd.mangadex.network/data/833fc7bbf31885f8a24f139636a60962/1-231a1a1aa4c677484e7ed1e74dfef723a6d50542dc4784c06a33fdc658d53872.png",
         ],
         source: "scrape",
         charge: 500,
         balance: 9500,
-        pages: 12,
-        bandwidth_mb: 4.8,
+        pages: 61,
+        bandwidth_mb: 24.4,
       },
     ],
   }
@@ -495,12 +503,22 @@ export const ComicItemSchema = t.Object(
     additionalProperties: true,
     examples: [
       {
-        title: "Solo Leveling",
-        link: "https://mangadex.org/title/e900135b-8eba-4d29-85c9-db3d5ae885c7",
+        title: "Solo Leveling: Arise",
+        link: "https://mangadex.org/title/83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
+        slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
         image:
-          "https://uploads.mangadex.org/covers/e900135b-8eba-4d29-85c9-db3d5ae885c7/cover.512.jpg",
-        chapter: "Chapter 200",
-        time_ago: "2 jam lalu",
+          "https://uploads.mangadex.org/covers/83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7/8adc4d87-41c4-4f8b-a800-d0fccf9b10c5.jpg.512.jpg",
+        poster:
+          "https://uploads.mangadex.org/covers/83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7/8adc4d87-41c4-4f8b-a800-d0fccf9b10c5.jpg.512.jpg",
+        thumbnail:
+          "https://uploads.mangadex.org/covers/83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7/8adc4d87-41c4-4f8b-a800-d0fccf9b10c5.jpg.512.jpg",
+        chapter: null,
+        time_ago: "2024-06-21T12:57:52+00:00",
+        type: "Manga",
+        genre:
+          "Monsters, Action, Long Strip, Adventure, Magic, Drama, Fantasy, Web Comic, Supernatural, Full Color",
+        description:
+          "Webtoon series based on the game \"Solo Leveling: Arise\", this spin-off is set around the original series and is focused on various characters.",
       },
     ],
   }
@@ -586,17 +604,17 @@ export const MangaDetailResponse = t.Object(
     examples: [
       {
         status: true,
-        slug: "e900135b-8eba-4d29-85c9-db3d5ae885c7",
-        title: "Solo Leveling",
+        slug: "83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7",
+        title: "Solo Leveling: Arise",
         image:
-          "https://uploads.mangadex.org/covers/e900135b-8eba-4d29-85c9-db3d5ae885c7/cover.512.jpg",
+          "https://uploads.mangadex.org/covers/83ff1ad8-7ec5-4134-a8a1-40f1b37a4cc7/8adc4d87-41c4-4f8b-a800-d0fccf9b10c5.jpg.512.jpg",
         chapters: [
           {
             chapter: "Chapter 1",
             title: "Chapter 1",
-            slug: "810c5fd7-59bc-46f6-b336-4f766d09f3d1",
-            link: "https://mangadex.org/chapter/810c5fd7-59bc-46f6-b336-4f766d09f3d1",
-            date: "01 Jan 2026",
+            slug: "2c7ff917-1171-42fe-9405-0b966fc8076b",
+            link: "https://mangadex.org/chapter/2c7ff917-1171-42fe-9405-0b966fc8076b",
+            date: "2024-07-15",
           },
         ],
         total_chapters: 1,

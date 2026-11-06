@@ -174,11 +174,11 @@ export async function getOrFetch<T>(
       data = await loader();
     } catch (error) {
 console.error(`[mangadex] ${label} gagal:`, error);
-throw new ApiError(502, `gagal mengambil ${label} dari MangaDex`);
+throw new ApiError(500, `gagal mengambil ${label} dari MangaDex`);
     }
 
     if (data === null || data === undefined) {
-throw new ApiError(502, `gagal mengambil ${label} dari MangaDex`);
+throw new ApiError(500, `gagal mengambil ${label} dari MangaDex`);
 }
 
     await writeCache(key, data);
@@ -234,7 +234,7 @@ export async function getCacheStats(): Promise<CacheStats> {
 
 export async function clearKomikuCache(): Promise<number> {
   if (!redisReady()) {
-    throw new ApiError(502, "redis tidak tersedia, cache tidak dapat dikosongkan");
+    throw new ApiError(500, "redis tidak tersedia, cache tidak dapat dikosongkan");
   }
 
   let deleted = 0;
@@ -255,7 +255,7 @@ export async function clearKomikuCache(): Promise<number> {
     } while (cursor !== "0");
   } catch (error) {
     warnRedis(error);
-    throw new ApiError(502, "redis gagal mengosongkan cache");
+    throw new ApiError(500, "redis gagal mengosongkan cache");
   }
 
   return deleted;

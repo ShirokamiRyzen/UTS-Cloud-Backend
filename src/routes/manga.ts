@@ -37,7 +37,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaListResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],
@@ -62,7 +62,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaListResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],
@@ -83,7 +83,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaListResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],
@@ -107,7 +107,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaSearchResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],
@@ -127,7 +127,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaGenresResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],
@@ -152,7 +152,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaListResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],
@@ -172,7 +172,7 @@ export const mangaRoutes = new Elysia({ name: "mangadex-routes", prefix: "/manga
       response: {
         200: MangaDetailResponse,
         400: ErrorSchema,
-        502: ErrorSchema,
+        500: ErrorSchema,
       },
       detail: {
         tags: ["MangaDex"],

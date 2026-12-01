@@ -2,6 +2,7 @@ services:
   app:
     image: oven/bun:1
     container_name: uts-komiku-app
+    user: "1000:1000"
     working_dir: /app
     init: true
     restart: unless-stopped
